@@ -31,7 +31,7 @@
   (name 'guix-agent-tools)
   (url "https://codeberg.org/orb-weaver/guix-agent-tools.git")
   (branch "main")
-  (commit "2a798cf4fd802bad9caf561a78a58bb36b2902c6"))
+  (commit "9eccb7b5cfbb7bc6e991a9240e1a23e3f6aa177d"))
  (channel
   (name 'orb-weaver-kicad-libs)
   (url "https://codeberg.org/orb-weaver/kicad-libs.git")
