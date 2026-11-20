@@ -88,14 +88,10 @@ block between the `GENERATED BOARD MANIFEST` markers at the top of
 `docs/interface-map.md` by `make board-manifest-render`. Never hand-edit any
 of them.
 
-For the interval between a KiCad release and its Guix package,
-`.guix/manifest-kicad-local.scm` and `.guix/local-modules/orb-weaver/kicad-local.scm`
-provide an opt-in overlay: `make kicad-edits-local`, `kicad-shell-local`,
-`kicad-version-local`, `fab-local`. The module currently overrides KiCad
-10.0.7 (set 2026-10-08, while the Guix update waits upstream; the same module
-is in `kicad-libs`, `mouse-joysticks-pcb` and `tmc51x0-driver-dev-pcb`, bump
-all four together). Reset it to plain aliases once the pin carries the
-release.
+The default KiCad targets use KiCad 10.0.6 from Guix. For KiCad 10.0.8, use
+`make kicad-version-local`, `make kicad-shell-local`, `make kicad-edits-local`
+or `make fab-local`. The opt-in manifest selects the application and libraries
+from the pinned `orb-weaver-kicad-libs` channel.
 
 ## Design And Layout Record
 

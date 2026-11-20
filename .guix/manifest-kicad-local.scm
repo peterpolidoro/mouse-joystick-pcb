@@ -1,9 +1,4 @@
-;; KiCad editing environment with the opt-in local KiCad overlay.
-;;
-;; Same shape as .guix/manifest-kicad.scm, except the KiCad packages come from
-;; (orb-weaver kicad-local) in .guix/local-modules instead of the pinned Guix
-;; channel. Use this only while that overlay carries a temporary override, and
-;; run it through the -local Makefile targets so the module path is added.
+;; Select the KiCad release from the pinned orb-weaver-kicad-libs channel.
 
 ((@ (guix profiles) concatenate-manifests)
  (list

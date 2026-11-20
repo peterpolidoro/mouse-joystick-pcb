@@ -36,4 +36,4 @@
   (name 'orb-weaver-kicad-libs)
   (url "https://codeberg.org/orb-weaver/kicad-libs.git")
   (branch "main")
-  (commit "f1910778e44efde6884fe31c8dae74df32774f31")))
+  (commit "0f38b8532a0efa1b4caaa98dc2004cc1bda3a376")))

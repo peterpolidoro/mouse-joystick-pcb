@@ -88,9 +88,9 @@ help:
 	  'make test              Check repository guidance and key planning docs exist' \
 	  'make shell             Open a lightweight managed Guix shell' \
 	  'make kicad-shell       Open a managed KiCad shell' \
-	  'make kicad-shell-local Open a managed KiCad shell with the local overlay manifest' \
+	  'make kicad-shell-local Open a managed KiCad shell with KiCad from the pinned kicad-libs channel' \
 	  'make kicad-version     Print the managed KiCad version' \
-	  'make kicad-version-local Print the KiCad version from the local overlay manifest' \
+	  'make kicad-version-local Print the KiCad version from the pinned kicad-libs channel' \
 	  'make kicad-edits       Open PROJECT in KiCad using the configured library path' \
 	  'make export-dsn        Export the PCB to Specctra DSN for Freerouting' \
 	  'make freeroute         Export the DSN and open it in the Freerouting GUI' \
@@ -108,14 +108,14 @@ help:
 	  'make expand-check      Compare the expansion of kicad/board.yaml with kicad/board-manifest.yaml; exit 1 on a difference' \
 	  'make refresh-block     Bring one placed block up to its library block and report what changed (INSTANCE= [BLOCK=] [RENAME=OLD=NEW]; KiCad shell)' \
 	  'make generate-glue     Draw the board'"'"'s own parts from its subsystem recipes, a stub and a label per pin, into the composed sheets (KiCad shell)' \
-	  'make kicad-edits-local Open PROJECT in KiCad with the local KiCad overlay' \
+	  'make kicad-edits-local Open PROJECT with KiCad from the pinned kicad-libs channel' \
 	  'make fab               Generate Gerber/drill fabrication files for PROJECT' \
 	  'make docs             Generate published board documentation for PROJECT' \
 	  'make docs-check       Report whether the generated documentation is stale' \
 	  'make site             Build the documentation site from docs/ into site/ (mkdocs, strict)' \
 	  'make site-serve       Serve the documentation site locally' \
 	  'make glb               Export the assembled board as glTF for the rig atlas (tmp/glb/)' \
-	  'make fab-local         Generate fabrication files with the local KiCad overlay' \
+	  'make fab-local         Generate fabrication files with KiCad from the pinned kicad-libs channel' \
 	  'make agent-reflection  Print Codex and Claude dry-run Reflection records' \
 	  'make codex             Start Codex with this board, libraries, interfaces, context, and memory' \
 	  'make claude            Start Claude with this board, libraries, interfaces, context, and memory' \
@@ -185,7 +185,7 @@ freeroute: export-dsn
 # The channel pin in .guix/channels.scm decides which Freerouting version the
 # targets above get. These -local variants read (orb-weaver packages) straight
 # from the sibling kicad-libs working tree instead, so a package bump is usable
-# before it is pushed and the pin updated. Same idea as kicad-edits-local.
+# before it is pushed and the pin updated.
 LIBS_GUIX_MODULES = $(if $(LIBS_WORKSPACE),$(LIBS_WORKSPACE)/.guix/modules,)
 
 export-dsn-local:
@@ -244,14 +244,14 @@ kicad-shell:
 	$(KICAD_MANAGED_SHELL) bash
 
 kicad-shell-local:
-	$(MAKE) kicad-shell GUIX_MANIFEST_KICAD=$(GUIX_MANIFEST_KICAD_LOCAL) GUIX_SHELL_EXTRA_OPTIONS="-L .guix/local-modules"
+	$(MAKE) kicad-shell GUIX_MANIFEST_KICAD=$(GUIX_MANIFEST_KICAD_LOCAL)
 
 kicad-version:
 	mkdir -p $(KICAD_CONFIG_HOME) $(XDG_CACHE_HOME)
 	$(KICAD_MANAGED_SHELL) kicad-cli version
 
 kicad-version-local:
-	$(MAKE) kicad-version GUIX_MANIFEST_KICAD=$(GUIX_MANIFEST_KICAD_LOCAL) GUIX_SHELL_EXTRA_OPTIONS="-L .guix/local-modules"
+	$(MAKE) kicad-version GUIX_MANIFEST_KICAD=$(GUIX_MANIFEST_KICAD_LOCAL)
 
 agent-reflection:
 	$(AGENT_MEMORY_ENV) $(CODEX_GUIX_SHELL) --session-role agent --print-reflection "$(CURDIR)" $(PCB_AGENT_EXTRA_DIRS) $(AGENT_EXTRA_DIRS)
@@ -284,7 +284,7 @@ kicad-edits:
 	$(KICAD_MANAGED_SHELL) kicad "$(PROJECT)"
 
 kicad-edits-local:
-	$(MAKE) kicad-edits GUIX_MANIFEST_KICAD=$(GUIX_MANIFEST_KICAD_LOCAL) GUIX_SHELL_EXTRA_OPTIONS="-L .guix/local-modules" PROJECT="$(PROJECT)"
+	$(MAKE) kicad-edits GUIX_MANIFEST_KICAD=$(GUIX_MANIFEST_KICAD_LOCAL) PROJECT="$(PROJECT)"
 
 # Connector mating centres and directions and the placed-block record, in board
 # coordinates relative to the board datum (aux axis origin when set), for the
@@ -412,7 +412,7 @@ glb:
 	$(KICAD_MANAGED_SHELL) kicad-cli pcb export glb --subst-models --include-silkscreen --include-soldermask --force --output "$(GLB_OUTPUT_DIR)/$(basename $(notdir $(PROJECT))).glb" "$(PROJECT:.kicad_pro=.kicad_pcb)"
 
 fab-local:
-	$(MAKE) fab GUIX_MANIFEST_KICAD=$(GUIX_MANIFEST_KICAD_LOCAL) GUIX_SHELL_EXTRA_OPTIONS="-L .guix/local-modules" PROJECT="$(PROJECT)" FAB_OUTPUT_DIR="$(FAB_OUTPUT_DIR)" FAB_OPTIONS="$(FAB_OPTIONS)"
+	$(MAKE) fab GUIX_MANIFEST_KICAD=$(GUIX_MANIFEST_KICAD_LOCAL) PROJECT="$(PROJECT)" FAB_OUTPUT_DIR="$(FAB_OUTPUT_DIR)" FAB_OPTIONS="$(FAB_OPTIONS)"
 
 freecad-edits:
 	$(MAKE) prepare-kicad-config

@@ -303,21 +303,12 @@ freely; `make docs-check` is the pre-tag gate and names what moved. Mechanical
 coordinates there are centre-of-board origin, X right and Y up, which is not
 KiCad's frame — see `kicad-libs/docs/board-documentation.md`.
 
-### Local KiCad Overlay
+### KiCad version selection
 
-The pinned Guix channel (`dd8c1c5`) carries KiCad 10.0.6, verified with
-`guix time-machine -C .guix/channels.scm -- show kicad`, so plain
-`make kicad-edits` gives 10.0.6. The opt-in overlay in
-`.guix/manifest-kicad-local.scm` and
-`.guix/local-modules/orb-weaver/kicad-local.scm` (`make kicad-version-local`,
-`kicad-shell-local`, `kicad-edits-local`, `fab-local`) stays as the hook for
-the interval between a KiCad release and its Guix package; the user uses it
-whenever KiCad is ahead of Guix. Since 2026-10-08 it overrides KiCad 10.0.7
-(released that day; the Guix update is submitted upstream), so the `-local`
-targets give 10.0.7 and the default ones 10.0.6. The module is byte-identical
-in `kicad-libs`, `mouse-joysticks-pcb` and `tmc51x0-driver-dev-pcb`; bump all
-four together (the procedure is in `kicad-libs/docs/guix-packaging.md`), and
-reset it to plain aliases once the pin catches up.
+The default KiCad targets use KiCad 10.0.6 from Guix. For KiCad 10.0.8, use
+`make kicad-version-local`, `make kicad-shell-local`, `make kicad-edits-local`
+or `make fab-local`. The opt-in manifest selects the application and libraries
+from the pinned `orb-weaver-kicad-libs` channel.
 
 ### Routing Helpers
 
