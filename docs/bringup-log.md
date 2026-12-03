@@ -1790,6 +1790,68 @@ pulling, 2.47 / 3.63 pushing).
 then +0.6). Mechanical preload, per station and sign; the per-trial tare and
 the per-trial zero from the trace remain necessary.
 
+## Desk rig — commandable travel widened to −30°, boards 8 and 9 — 2026-12-02
+
+**The firmware's travel limit moved from −10.125° to −30° and both desk
+boards ran inside the new range**, from Peter's desk computer, 09:06–09:18,
+nobody at the levers. Evidence:
+`mouse-joystick-firm/evidence/2026-12-02-0908-deskrig-travel-limit/`
+(`meta.txt` with every run). Why: the researcher could not present a lever
+closer to the animal than about −10° at Rig 1 (`nak outofrange` at −15° on
+2026-11-25). The old limit was the desk figure this log has called known
+wrong and known safe since 2026-09-03; the new one is
+`conversions::kTravelLoDeg` in `mouse-joystick-firm/src/Conversions.hpp`,
+chosen inside every excursion recorded on Rig 1's stations (−33.1° left and
+−33.7° right on 2026-10-16; stops near −41° and −46 to −50° on 2026-10-17).
+
+Build: `v1.0.1-7-g78dbe91-dirty`, `examples/PyControlLinkQp`,
+`mouse_joystick_qp_rev2`: a bench build, HEAD plus the travel change, for
+everything in the table. **Both boards have run the tag `v1.0.2` since about
+09:45**: Peter committed the change (`9bcb680`), tagged and built it, and
+reflashed both boards from the staged image with the same updater
+(`reflash_v1.0.2_from_tag.log`: read-back `fw=v1.0.2`, travel −30.0..0.0);
+one trial at −30° on each board then ran on the tagged image (`TARGET`
+−29.974 left, −30.066 right, parks −0.091 and 0.0; the right board homed
+first time). The tagged sources are the bench build's. Flashed with the rig-PC updater on its first use
+(`joystick-rig/firmware/mouse-joystick/update_firmware.py`: 1200 baud touch,
+the UF2 written to the `RPI-RP2` drive, `id` and `limits` read back through
+the pyboard): both boards took the touch, neither needed its button.
+
+| | Board 8, unit C, left `E4654C159F504534` | Board 9, unit D, right `E4654C159F234234` |
+| --- | --- | --- |
+| `LIMITS` before / after | −10.125..0.0 / **−30.0..0.0** | −10.125..0.0 / **−30.0..0.0** |
+| Present at −20° | `TARGET` −19.983, 0.80 s | `TARGET` −19.983, 0.88 s |
+| Present at −30° | `TARGET` −29.974, 1.06 s; park −0.091, 1.22 s | `TARGET` −30.066, 1.24 s; park −0.091, 1.18 s |
+| Present at −30.5° | `nak outofrange`, nothing moved, mask 0 | the same |
+| Rig's `joystick_trial.py`, 6 trials at −25° | presents −24.933 to −25.024, parks 0.0 to −0.091, no fault | presents −24.933 to −25.116, parks −0.091 to +0.084, no fault |
+| Home from a lever left at −30° with the rail off | `HOMED` after 1.27 s | `HOMED` after 1.29 s |
+| Rest torque at release, raw | +0.41 N·cm at −20° | −2.06 N·cm at −20° |
+
+Homes from near the park took 0.86–0.97 s. Every `TARGET` over the longer
+moves was within about one encoder count (0.09°) of the command, as the
+2026-09-03 survey found over 44°.
+
+**The right board's first home after the reflash faulted.** `FAULT code 3
+mechanical_stop_first` 1.40 s after `home`; `status` afterwards read
+`angle=16.734;xactual=53.501;limit=0`: the ramp generator had commanded 53.5°
+toward the switch and the encoder had gone 16.7°, so the rotor was following
+at about a third of the commanded rate rather than standing against a stop.
+It did not recur: the same run five minutes later homed in 0.97 s, and so did
+five more homes on that board. The lever had not been driven since October
+and started from wherever it rested; the homing code is unchanged by this
+build and the left board, on the same image, homed first time. Cause not
+established. This is the station with the larger rest torque (−1.8 N·cm on
+2026-10-16, −2.06 today).
+
+**The right station's stop is not where it was.** On 2026-10-16 this lever
+slid to a stop at −28.35°; today the motor took it to −30.066° and −30.15°
+without a follow fault. The stops are movable; nothing here surveyed them.
+
+Not done: no hand on a lever, so no `PULL` from a deep present; the
+two-lever task was not run (its hardware definition wants the lick port); no
+meter, gauge or analyzer; Rig 1 untouched; the updater has run on Linux
+only.
+
 ## Board 4 — `E4654C159F171E34` — v0.3, Stage 1
 
 **First `v0.3` unit, first power-on 2026-09-09. Stage 1 passed: 24 checks, 0
@@ -5269,6 +5331,16 @@ earlier left/right disagreement (64.174 deg full swing on the left against 28 de
 on the right) is explained by movable stops rather than by the two assemblies
 differing, which also retires the "different small-gear geometry is a scientific
 confound" worry — the gearing is 1:1 on both.
+
+**2026-12-02: the firmware limit no longer comes from
+`kMeasuredTravelMicrosteps`.** `conversions::kTravelLoDeg` is −30°, argued in
+`mouse-joystick-firm/src/Conversions.hpp` from the excursions recorded on
+Rig 1's stations, and run on the desk rig ("Desk rig — commandable travel
+widened to −30°", above). What this entry asked for and is still not done:
+both mechanisms' stops set to the same range deliberately and recorded per
+joystick with the date. Until then the stops are whatever the last person
+left them at, and a stop moved inside −30° turns a deep present into a
+`not_following` fault.
 
 ### `docs/power.md` is stale about `HV_SNS` and `~{HV_FAULT}`
 
