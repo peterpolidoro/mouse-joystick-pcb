@@ -1852,6 +1852,18 @@ two-lever task was not run (its hardware definition wants the lick port); no
 meter, gauge or analyzer; Rig 1 untouched; the updater has run on Linux
 only.
 
+**2026-12-03, the same two boards from a Windows 11 laptop.** The desk rig's
+hub was on Peter's laptop from about 07:53 to after 09:03 to try the updater
+on Windows before the pull request
+(`mouse-joystick-firm/evidence/2026-12-03-0803-deskrig-windows-updater/`).
+Each board was written six times with the release image it already ran and
+read back as `fw v1.0.2`, travel −30.0..0.0, every time; both are on `v1.0.2`
+as before. On Windows a board takes about 4 s: 0.5 s from the 1200 baud touch
+to the `RPI-RP2` drive, 2.4 s for the copy, 1.1 s until it is back on its COM
+port. Neither board ignored a touch in twelve (eleven updates and one touch
+alone), and neither needed its button: one was put into its bootloader and
+recovered with `--bootsel`. No task ran and nothing moved.
+
 ## Board 4 — `E4654C159F171E34` — v0.3, Stage 1
 
 **First `v0.3` unit, first power-on 2026-09-09. Stage 1 passed: 24 checks, 0
