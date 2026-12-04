@@ -1701,7 +1701,10 @@ reduction pairs each gauge reading with the nearest stream sample, keeps the
 samples where the lever moves faster than 0.5 °/s, and splits them by
 direction; the brake-off slides give the friction. The slides ran at 4–13 °/s
 (median 7–9), three times the desk's 2.3, and mostly out to the hard stop
-near −28°.
+near −28°. **Corrected 2026-12-04: that was not a stop.** The stream logs show the
+hand turning the lever round anywhere between −24° and −33.7° (the deepest:
+−33.1° left, −33.7° right), and the next day the researcher found the stops
+near −41° and −46 to −50°.
 
 **Two things that bit, and the protocol that came out of them.**
 
@@ -1863,6 +1866,115 @@ to the `RPI-RP2` drive, 2.4 s for the copy, 1.1 s until it is back on its COM
 port. Neither board ignored a touch in twelve (eleven updates and one touch
 alone), and neither needed its button: one was put into its bootloader and
 recovered with `--bootsel`. No task ran and nothing moved.
+
+## Desk rig — travel to −35°, a lever driven into its stop, boards 8 and 9 — 2026-12-04
+
+**The firmware's travel limit is −35° on the next release's bench build, the
+left desk lever was driven into its far hard stop on purpose, and the stall
+detector changed because of what that showed.** Record:
+`mouse-joystick-firm/evidence/2026-12-04-0924-deskrig-travel-35-stall/`
+(`meta.txt` has the timeline; `stall_summary_before.txt` and
+`stall_summary_after.txt` the stalls one by one). Board 8
+(`E4654C159F504534`, unit C, left, port 1) and board 9 (`E4654C159F234234`,
+unit D, right, port 4), 36 V on, nobody at the levers, no analyzer capture.
+
+**Why.** The researcher has Rig 1 on `v1.0.2` since 2026-12-03, presents at
+−25° and asked for more than −30°. Rig 1's stops as last recorded
+(2026-10-17) are near −41° (left) and −46 to −50° (right); Peter chose −35°,
+which leaves the left lever the task's 3.8° pull threshold and 2.2° before
+that stop. He also asked what the board does when a stop sits inside the
+limit.
+
+**The limit.** `conversions::kTravelLoDeg = -35.0f`. Both desk boards on it:
+`limits` −35.0..0.0; present at −35° landed at −35.016° (left) and −34.924°
+(right), 1.2 to 1.3 s after the command; −35.5° refused `nak outofrange`, nothing
+moved; homing from a lever left at −35° with the rail off took 1.42 s
+(left) and 1.39 s (right). Neither desk lever meets its stop at −35°.
+
+**Where the left desk stop is.** With a temporary build whose limit was −75°
+the left lever stands still from −54.27 to −54.37° and reads −55.08 to
+−55.17° pressed against the stop: 64.2° from the switch. The one valid
+reading of 2026-09-03 on the left joystick was −55.174°; that stop has not
+moved. The right desk stop was not found (its board would not take that
+build, below); it is deeper than −35°.
+
+**What a stall looked like on `v1.0.2`'s follow check.** A move from the park
+toward −75° at 36°/s, `status` every 20 ms:
+
+| | Six stalls, the follow check as released | Ten stalls, the ratio signed |
+| --- | --- | --- |
+| `FAULT code=2 not_following` after the lever stopped | 86 to 289 ms | **60 to 121 ms** |
+| Ramp generator past the lever at the fault | 2.9 and 3.6° in two; **10.2 to 10.7° in four** | **2.5 to 4.4°** |
+| Rotor fell back off the stop first | in those four, by 2.8 to 3.5° | in one, by 3.6°, and that window faulted |
+| Rail after the fault | off | off |
+| `clrfault`, `hv on`, `home` from the stop | `HOMED` 1.56 to 1.58 s | the same |
+| Present at −20° after it | within one count | within one count |
+
+The four long ones are a stepper doing what steppers do. Pressed against a
+stop the rotor holds while the field runs on; when the field is two full
+steps (3.6°) ahead the rotor falls back one electrical cycle, 3.5° off the
+stop, and is carried into the stop again over the next 3.6° of field. The
+follow check compared the absolute value of measured over commanded travel
+(so that a reversed encoder would read as following on the bench console),
+the window that held the fall-back therefore passed, the count of failed
+windows went back to zero, and the fault waited for the second stall phase:
+the lever hit its stop twice. The ratio is now signed
+(`mouse-joystick-firm/src/FollowCheck.hpp`, with host tests that replay the
+first of these recordings): travel against the command is a failed window,
+and a stall is a fault no later than the window that holds the first
+fall-back.
+
+**A target only just beyond the stop is not a fault, before or after.** It
+ends as `TARGET` with the encoder's angle, short of the command, the motor
+leaning on the stop until the drive is released (`uart-protocol.md` V1.13
+and V1.14):
+
+| Target beyond the pressed stop | As released | Ratio signed |
+| --- | --- | --- |
+| 0.1 to 0.2° | `TARGET`, 0.10° short | `TARGET`, 0.22° short |
+| 0.6 to 0.7° | `TARGET`, 0.60° short, ramp generator 1.2° past the lever | `TARGET`, 0.72° short, 1.6° past |
+| 1.1 to 1.2° | `TARGET`, 1.10° short, 2.84° past; **the next move, away from the stop, faulted `not_following`** about 0.2 s in with the lever still on the stop | `FAULT not_following` during the present's corrections |
+| 2.2° and 3.7° | not reached in that run | `FAULT`, 2.6 and 2.7° past |
+
+The fault on the next move is the ramp generator spending its first 2.9°
+coming back to where the lever is, which reads as two flat windows. A
+release between the two moves resyncs the frames, and the rig's tasks
+release after every present.
+
+**The release candidate** (limit −35°, signed ratio; `v1.0.2-2-gfe4b63d-dirty`,
+sha256 `8db87c6e…9505`) on both boards: 40 trials of the rig's own
+`joystick_trial` at −35° on the left and at −25° on the right, 80 moves
+each, `session complete`, no fault; through the REPL, 40 × (−5°, 0°) and
+10 × (−35°, 0°) on each board, 101 `TARGET`s a board, the worst 0.091° (one
+count) from its command, no fault.
+
+**The released lever relaxes up to the deadband.** Three more runs of
+`joystick_trial` ended on `no reply in watching` with fault mask 0: right at
+−35° in trial 21, left at −5° in trials 1 and 6. After `RELEASED` the lever
+springs back toward the park by 0.18 to 0.45° (the completed trials'
+`a_peak`); 0.45° is five encoder counts and the sixth is past the board's
+0.5° first-motion deadband, after which `NOMOVE` cannot come and that task
+waits for it. The left board on the released `v1.0.2` image did the same in
+trial 2, twice (control). Rig 1 saw 0.5 to 0.7° of this on 2026-10-17, where
+it stamps `t_move` on every trial. Not a fault and not changed; `CFG
+deadband_deg` exists.
+
+**Both boards stopped taking the 1200 baud restart request.** Board 9 took
+it at 09:25 and refused it at 09:46; board 8 took it at 09:25 and 09:28 and
+refused it at 09:56. On both an open succeeds and lowering DTR returns
+`Broken pipe` (board 8 at 115200 baud as well), the board stays enumerated
+and answers `id` and `status` over its RJ-45: the CDC interface stalling a
+class request with the firmware running. Board 8 is unit C, which had taken
+every touch until today. **Peter re-plugged the USB hub at 10:03 and both
+took the next request**, board 8 four in twenty minutes with rail cycles
+and faults between. Not diagnosed
+(`mouse-joystick-pcb/.agents/PLANS.md`, the open item on the touch).
+
+Not done: the right lever was not driven into its stop; no hand on a lever
+(no `PULL` from a deep present, no lever held through a move); no stall at
+the homing approach speed; `joystick_alternate` (no lick port at the desk);
+nothing on Rig 1. Both desk boards are on the release candidate, rails off,
+until they are reflashed from the tag.
 
 ## Board 4 — `E4654C159F171E34` — v0.3, Stage 1
 
@@ -5353,6 +5465,15 @@ both mechanisms' stops set to the same range deliberately and recorded per
 joystick with the date. Until then the stops are whatever the last person
 left them at, and a stop moved inside −30° turns a deep present into a
 `not_following` fault.
+
+**2026-12-04: the limit is −35° on the next release**, 6° inside Rig 1's left
+stop as last recorded (2026-10-17). What a stop inside the limit does is now
+measured ("Desk rig — travel to −35°, a lever driven into its stop"): a
+`not_following` fault and the rail off within 0.12 s, or, within about a
+degree of the stop, a `TARGET` short of the command. The left desk lever's
+stop is at −55.2°, where it was on 2026-09-03. Rig 1's stops have not been
+read since October, and reading them is the first thing to do there before
+a present past −30°.
 
 ### `docs/power.md` is stale about `HV_SNS` and `~{HV_FAULT}`
 

@@ -155,6 +155,17 @@ the desk rig, and the unit B session of 2026-10-07.
       side: `mouse-joystick-firm/.agents/PLANS.md` holds the mirror item
       (the touch is honoured by the Arduino core's CDC, and the two failing
       units took it once from the self-test build).
+- [ ] 2026-12-04, the desk computer: **unit C refused too** (it took two
+      touches and refused the third, 27 min after its last boot), and unit D
+      refused its second. Same symptom on both: open succeeds, the request
+      that lowers DTR returns a broken pipe at 1200 and at 115200 baud, the
+      board stays enumerated and answers the RJ-45. **Re-plugging the USB
+      hub restored the touch on both**, and unit C then took four in twenty
+      minutes. So this is not a property of two units, and a re-plug is a
+      remedy that needs no button. Rig 1's PC took both boards first time
+      on 2026-12-03, as did the Windows laptop twelve times that morning.
+      `docs/bringup-log.md`, "Desk rig — travel to −35°, a lever driven into
+      its stop"; the firmware plan has the mirror entry.
 - [ ] Until then the firmware README documents the button procedure; a
       reflash of Rig 1's left board needs hands at the rig. (From Peter's
       laptop every unit has taken the touch at every attempt: desk

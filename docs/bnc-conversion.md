@@ -22,13 +22,14 @@ The output is off at power-up and valid only while a session has sent
 otherwise the DAC parks at code 0 and the BNC reads a few millivolts. `lo`
 and `hi` are whatever the session's `ANGSCALE` said (the firmware's default
 is −20 to 20). The firmware's bring-up task sends the board's commandable
-travel, −10.125 to 0, which puts 0.025 V at −10.125° and 1.650 V at 0°,
-0.160 V per degree; the rig's trial task
+travel: −35 to 0 from firmware `v1.0.3`, which puts 0.025 V at −35° and
+1.650 V at 0°, 0.046 V per degree (−30 to 0 on `v1.0.2`, 0.054 V per degree;
+−10.125 to 0 before it, 0.160 V per degree); the rig's trial task
 (`joystick-rig/pycontrol/tasks/rig1/joystick_trial.py`) sends neither command
 as of 2026-10-16, so its sessions leave this BNC at the floor. A released
-lever swings far past the commandable travel (to the hard stop near −28° at
-Rig 1, −48° on the bench on 2026-10-07) and the output pins at its floor
-beyond `lo`, so a recording scale should cover the swing: −28.125 to 0 was
+lever swings past the commandable travel (Rig 1's stops were near −41° and
+−46 to −50° on 2026-10-17; −48° on the bench on 2026-10-07) and the output
+pins at its floor beyond `lo`, so a recording scale should cover the swing: −28.125 to 0 was
 used on the bench, 0.058 V per degree. Record the `ANGSCALE` values with
 every session; they are the only thing the formula depends on.
 

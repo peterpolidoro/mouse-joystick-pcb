@@ -13,11 +13,11 @@ index pulse.
 `mouse-joystick-firm` and in service on the four pcb v1.0 boards of Rig 1
 and the desk rig since 2026-10-12. The specification of record is the
 [Protocol v1 Proposal](#protocol-v1-proposal--2026-10-01) section below,
-whose last recorded decision is V1.13 (2026-10-07); the sections before it
+whose last recorded decision is V1.14 (2026-12-04); the sections before it
 are the v0.1 draft it amends and the questions the first implementation
 raised. The "Rev 0 scope" paragraph above is history: `ENCODER_MISMATCH`
 was retired.
-**Date:** 2026-08-12; status updated 2026-10-13
+**Date:** 2026-08-12; status updated 2026-12-04
 **Derived from:** `mouse-joysticks-pcb/docs/uart-protocol.md` v0.3, with the
 axis argument removed.
 **Ownership:** This project owns the application protocol. `board-interfaces`
@@ -858,3 +858,50 @@ hide it (0.9 s a trial).
   share stays and is what the correction mostly absorbs; whether the
   tolerance should be two counts rather than one at IRUN 8 is an open
   question in the firmware plan.
+
+## V1.14 A lever at a stop inside its travel — 2026-12-04
+
+No message changes; this records what a host sees, and one change to how
+the board decides `not_following`. Measured on the desk rig with a build
+whose travel reached past a stop (`bringup-log.md`, "Desk rig — travel to
+−35°, a lever driven into its stop").
+
+- **The far end has no switch, so `LIMITS` cannot know where a stop is.**
+  `travel_lo` is a constant of the firmware (−35.0 from `v1.0.3`, −30.0 on
+  `v1.0.2`, −10.125 before). A `MOVETO` inside it and beyond a stop is
+  acked and started.
+- **Beyond the stop by more than about a degree: `FAULT code=2
+  not_following`**, the rail off, the lever limp. With the firmware of
+  `v1.0.3` the fault comes 60 to 121 ms after the lever stops, when the ramp
+  generator is 2.5 to 4.4° past it. `CLRFAULT`, `HV ON`, `HOME` recover from
+  the stop; nothing accumulates. `STATUS` after the fault still reads the
+  stall: `angle` is the encoder's last reading before the rail dropped and
+  `xactual` where the ramp generator had got to.
+- **DECISION: travel against the command is not following.** The follow
+  check compares measured with commanded travel in 200 microstep windows
+  and faults on the second consecutive window under a quarter. It took the
+  ratio's absolute value until `v1.0.2`. A stepper held against a stop
+  falls back one electrical cycle (3.5°) when the field is two full steps
+  ahead; that window read as following and reset the count, and in four
+  stalls of six the fault came only after 10.2 to 10.7° of commanded travel
+  past the stop, the lever having been driven into it twice. The ratio is
+  signed from `v1.0.3` (`mouse-joystick-firm/src/FollowCheck.hpp`). A host
+  can meet one consequence: a lever dragged against a move by more than two
+  windows (2.8°) now faults `not_following`, where it used to pass.
+- **Beyond the stop by less than about a degree: `TARGET`, short.** V1.13
+  stands: the board spends its two corrections and reports the encoder's
+  angle, 0.2 and 0.7° short of the command at 0.2 and 0.7° beyond the stop,
+  and the motor leans on the stop until the drive is released. A host that
+  must know compares `angle` with what it asked for. The ramp generator is
+  then up to three times the shortfall past the lever; `BRAKE` and the
+  release that follows clear that. A second `MOVETO` with no release in
+  between starts by coming back to the lever, which the
+  follow check can read as a stall (seen once, on `v1.0.2`'s rule, with the
+  ramp generator 2.84° past the lever).
+- **Not decided.** Whether a board should remember a stop it has met and
+  refuse moves past it (`nak;outofrange`) until it is homed again or reset.
+  It was considered and not built: a paw in the way of a present looks the
+  same as a stop to the board, and a remembered paw would refuse every later
+  present. A stop inside the present angle therefore faults on every trial
+  until the task gives up or the present angle changes; ending the session
+  on repeated faults is the task's rule to set.
